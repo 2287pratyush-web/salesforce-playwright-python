@@ -18,11 +18,14 @@
 #      and put SF_BASE_URL in front of every goto('/...')"
 #   4. each test gets a fresh browser (own tab) that is already logged in
 #   5. later tests reuse steps 2–3: they run once per run (scope="session")
+#   6. a test that also asks for `account_page` gets an AccountPage built on
+#      its own logged-in tab (fixture account_page, once per test)
 #
 # HOW IT'S LINKED
 #   Run by:   pytest, automatically (any test that asks for `page`)
-#   Used by:  tests/test_home.py
-#   Calls:    utils/salesforce_login.py (get_login_url); `browser` and
+#   Used by:  tests/test_home.py, tests/test_account.py
+#   Calls:    utils/salesforce_login.py (get_login_url); pages/account_page.py
+#             (AccountPage); `browser` and
 #             `browser_context_args` from pytest-playwright
 #   Reads:    .env (SF_BASE_URL); Writes: playwright/.auth/admin.json (git-ignored)
 # =============================================================================
@@ -50,6 +53,8 @@ from playwright.sync_api import expect
 # Group 3: our own code. get_login_url: utils/salesforce_login.py, returns the
 # one-time CLI login link.
 from utils.salesforce_login import get_login_url
+# AccountPage: pages/account_page.py (the page object the account_page fixture builds).
+from pages.account_page import AccountPage
 
 # Where the key card is saved. Git-ignored (.gitignore: playwright/.auth/),
 # because the cookies inside are a live login.
@@ -94,3 +99,14 @@ def browser_context_args(browser_context_args, admin_key_card):
         # (TS: baseURL in playwright.config.ts)
         "base_url": os.environ["SF_BASE_URL"],
     }
+
+
+# Builds the Account page object for any test that lists `account_page` as a
+# parameter (TS: the `accountPage` fixture in fixtures/fixtures.ts).
+# `page` = the test's own logged-in tab (pytest-playwright + browser_context_args
+# above), so the page object and the test work in the SAME tab.
+# Default scope (one per test): each test gets its own AccountPage.
+@pytest.fixture
+def account_page(page):
+    # yield = hand the object to the test (TS: await use(...)).
+    yield AccountPage(page)
