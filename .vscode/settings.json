@@ -1,0 +1,10 @@
+{
+    // VS Code settings for THIS repo (shared, so anyone who clones it gets them).
+    // Use the repo's own Python (the .venv), where pytest and Playwright are installed.
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    // Testing panel (beaker icon): find tests with pytest, not unittest.
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    // Look for tests from the repo root (pytest.ini there sets the rest).
+    "python.testing.pytestArgs": ["."]
+}
