@@ -38,8 +38,9 @@ from playwright.sync_api import Page, expect
 from utils.names import unique_name
 
 
-# The Accounts list view opens. `page` and `account_page` are asked for by
-# name: pytest hands in the logged-in tab and the page object built on it.
+# The Accounts list view opens. `page` and `account_page` are the test asking
+# pytest by NAME: pytest finds the fixtures with those names and hands in the
+# logged-in tab and the page object built on it.
 def test_accounts_tab_opens(page: Page, account_page):
     # Open the list (path only; base_url adds the org address).
     account_page.goto()
