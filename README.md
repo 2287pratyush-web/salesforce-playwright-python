@@ -1,0 +1,42 @@
+# salesforce-playwright-python
+
+Playwright + pytest tests for Salesforce Lightning: a Python port of the design in my TypeScript framework, [salesforce-playwright-framework](https://github.com/2287pratyush-web/salesforce-playwright-framework).
+
+**Why it exists:** the same framework ideas (log in once, page objects, fixtures, unique test data) in a second language, to show they're design choices, not one tool's syntax.
+
+## What's in it (21 Dec 2026)
+
+| Piece | File | What it does |
+|---|---|---|
+| Login once per run | `tests/conftest.py` (`admin_key_card`, `browser_context_args`), `utils/salesforce_login.py` | Gets a one-time login link from the Salesforce CLI (no password or MFA in the tests), saves the browser's storage state once, and starts every test's browser with it |
+| Door test | `tests/test_home.py` | Proves a test starts logged in (fails on the login page otherwise) |
+| Page object | `pages/account_page.py` | Locators and actions for Accounts (`goto`, `create_account`), role-based locators |
+| Page object fixture | `tests/conftest.py` (`account_page`) | Builds the page object on the test's own logged-in tab |
+| Account tests | `tests/test_account.py` | List view opens; create an Account and check its record page |
+| Unique names | `utils/names.py` | `unique_name("Account")` → `Account 3f9a2c1e`, so parallel runs never clash |
+
+Every file starts with a header: the problem it solves, its steps in run order and **HOW IT'S LINKED** (what calls it, what it calls).
+
+## How to run
+
+Needs Python 3, the Salesforce CLI authorised to a practice org, and that org's alias and URL.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+cp .env.example .env          # fill in SF_ORG_ALIAS and SF_BASE_URL
+pytest -v
+```
+
+Secrets stay out of Git: `.env` and the saved login (`playwright/.auth/`) are git-ignored.
+
+## Roadmap
+
+- [x] Repo set-up: pinned packages, `.gitignore`, `pytest.ini` with strict markers
+- [x] Log in once via the Salesforce CLI; door test
+- [x] Account page object + fixture + tests
+- [ ] Clean-up: delete test records after each test (fixture teardown after `yield`)
+- [ ] Data-driven tests with `parametrize`
+- [ ] Markers (`smoke`, `regression`) in use
+- [ ] CI on GitHub Actions
