@@ -1,0 +1,11 @@
+# The project's own Python + packages: rebuilt from requirements.txt, never pushed
+.venv/
+# Org details and secrets
+.env
+# Saved login sessions (cookies = a logged-in key card)
+playwright/.auth/
+# Python's compiled cache files
+__pycache__/
+.pytest_cache/
+# Test output: traces, screenshots, reports
+test-results/
