@@ -1,0 +1,96 @@
+# =============================================================================
+# tests/conftest.py: shared pytest fixtures. pytest finds this file by its name;
+# tests never import it. (TypeScript equivalent: tests/auth.setup.ts + the
+# `storageState` line in playwright.config.ts, in salesforce-playwright-framework.)
+#
+# PROBLEM IT SOLVES: logging in through the UI in every test is slow and meets
+# MFA. Instead we log in ONCE per run, save the browser's cookies to a file
+# (the "key card"), and every test's browser starts with that key card.
+#
+# STEPS, in run order, for `pytest`:
+#   1. the first test asks for `page` → pytest-playwright needs
+#      `browser_context_args` (the settings for each test's browser) → ours
+#      below asks for `admin_key_card`
+#   2. admin_key_card (once per run): opens a throwaway browser, goes to the CLI
+#      login link, waits for Lightning Home, saves the cookies to
+#      playwright/.auth/admin.json, closes that browser
+#   3. browser_context_args returns: "start every browser with that file,
+#      and put SF_BASE_URL in front of every goto('/...')"
+#   4. each test gets a fresh browser (own tab) that is already logged in
+#   5. later tests reuse steps 2–3: they run once per run (scope="session")
+#
+# HOW IT'S LINKED
+#   Run by:   pytest, automatically (any test that asks for `page`)
+#   Used by:  tests/test_home.py
+#   Calls:    utils/salesforce_login.py (get_login_url); `browser` and
+#             `browser_context_args` from pytest-playwright
+#   Reads:    .env (SF_BASE_URL); Writes: playwright/.auth/admin.json (git-ignored)
+# =============================================================================
+
+# --- Imports: the tools this file uses ("import X" = the whole toolbox, used
+# as X.something; "from X import Y" = one tool, used directly as Y) ---------
+# Group 1: built into Python.
+# os: environment settings (TS: process.env). Used: os.environ["SF_BASE_URL"].
+import os
+# re: text patterns / regular expressions (TS: /.../). Used: re.compile(...) to
+# check the address is Lightning Home.
+import re
+# Path: a tool for file and folder paths. Used: make the playwright/.auth/
+# folder before saving the key card.
+from pathlib import Path
+
+# Group 2: installed packages (requirements.txt; needs the .venv switched on,
+# otherwise ModuleNotFoundError).
+# pytest: used for the @pytest.fixture label that turns a function into a fixture.
+import pytest
+# expect: Playwright's retrying check (TS: expect). Used: wait for Home before
+# saving the key card.
+from playwright.sync_api import expect
+
+# Group 3: our own code. get_login_url: utils/salesforce_login.py, returns the
+# one-time CLI login link.
+from utils.salesforce_login import get_login_url
+
+# Where the key card is saved. Git-ignored (.gitignore: playwright/.auth/),
+# because the cookies inside are a live login.
+AUTH_FILE = "playwright/.auth/admin.json"
+
+
+# scope="session" = run this ONCE per pytest run, shared by every test
+# (TS: the setup project runs once before the logged-in tests).
+@pytest.fixture(scope="session")
+def admin_key_card(browser):
+    # A throwaway browser window just for logging in (TS: the setup test's page).
+    context = browser.new_context()
+    page = context.new_page()
+
+    # Open the CLI login link: Salesforce logs us in, no password, no MFA.
+    page.goto(get_login_url())
+    # Prove the login worked before saving anything: wait (up to 15 s) for Home.
+    expect(page).to_have_url(re.compile(r"lightning/page/home"), timeout=15_000)
+
+    # Make the folder if needed, then save the cookies = the key card
+    # (TS: page.context().storageState({ path: authFile })).
+    Path(AUTH_FILE).parent.mkdir(parents=True, exist_ok=True)
+    context.storage_state(path=AUTH_FILE)
+    context.close()
+
+    # Hand the file path to whoever asked (browser_context_args below).
+    yield AUTH_FILE
+
+
+# pytest-playwright's own fixture holding the settings for every test's browser.
+# Defining one with the same name here REPLACES it; asking for it as a parameter
+# gives us the plugin's original settings, so we add to them rather than lose them.
+@pytest.fixture(scope="session")
+def browser_context_args(browser_context_args, admin_key_card):
+    # {**old, ...} = copy the old settings, then add/overwrite two keys
+    # (TS: the spread `...` operator).
+    return {
+        **browser_context_args,
+        # every test's browser starts with the saved cookies (= logged in)
+        "storage_state": admin_key_card,
+        # goto("/lightning/page/home") becomes SF_BASE_URL + that path
+        # (TS: baseURL in playwright.config.ts)
+        "base_url": os.environ["SF_BASE_URL"],
+    }
