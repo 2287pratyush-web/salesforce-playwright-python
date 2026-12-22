@@ -20,12 +20,15 @@
 #   5. later tests reuse steps 2–3: they run once per run (scope="session")
 #   6. a test that also asks for `account_page` gets an AccountPage built on
 #      its own logged-in tab (fixture account_page, once per test)
+#   7. a test that asks for `api_account` gets a real Account made through the
+#      API; after the test, pass or fail, the fixture deletes it
 #
 # HOW IT'S LINKED
 #   Run by:   pytest, automatically (any test that asks for `page`)
 #   Used by:  tests/test_home.py, tests/test_account.py
 #   Calls:    utils/salesforce_login.py (get_login_url); pages/account_page.py
-#             (AccountPage); `browser` and
+#             (AccountPage); utils/salesforce_api.py (create_account,
+#             delete_account); utils/names.py (unique_name); `browser` and
 #             `browser_context_args` from pytest-playwright
 #   Reads:    .env (SF_BASE_URL); Writes: playwright/.auth/admin.json (git-ignored)
 # =============================================================================
@@ -55,6 +58,11 @@ from playwright.sync_api import expect
 from utils.salesforce_login import get_login_url
 # AccountPage: pages/account_page.py (the page object the account_page fixture builds).
 from pages.account_page import AccountPage
+# create_account / delete_account: utils/salesforce_api.py, one REST call each
+# (used by the api_account fixture).
+from utils.salesforce_api import create_account, delete_account
+# unique_name: utils/names.py, e.g. "API Account 3f9a2c1e" (api_account fixture).
+from utils.names import unique_name
 
 # Where the key card is saved. Git-ignored (.gitignore: playwright/.auth/),
 # because the cookies inside are a live login.
@@ -110,3 +118,25 @@ def browser_context_args(browser_context_args, admin_key_card):
 def account_page(page):
     # yield = hand the object to the test (TS: await use(...)).
     yield AccountPage(page)
+
+
+# A real Account for any test that lists `api_account` as a parameter
+# (TS: the `testAccount` fixture in fixtures/fixtures.ts).
+# Above yield = the precondition; below yield = the clean-up.
+# The clean-up runs even when the test fails, because pytest always finishes a
+# fixture that reached its yield. A delete written as the last line of the TEST
+# would be skipped by a failed check above it.
+# If create_account itself fails (e.g. expired CLI login), the test shows E
+# (error), not F, and nothing below yield runs: there is nothing to delete.
+# Used by: tests/test_account.py, test_api_account_shows_on_its_record_page.
+@pytest.fixture
+def api_account():
+    # Precondition: a unique name, then create the Account and keep its Id
+    name = unique_name("API Account")
+    account_id = create_account(name)
+
+    # Hand both values to the test, then wait here until it finishes
+    yield {"id": account_id, "name": name}
+
+    # Clean-up: delete exactly the Account created above
+    delete_account(account_id)

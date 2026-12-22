@@ -4,7 +4,7 @@ Playwright + pytest tests for Salesforce Lightning: a Python port of the design 
 
 **Why it exists:** the same framework ideas (log in once, page objects, fixtures, unique test data) in a second language, to show they're design choices, not one tool's syntax.
 
-## What's in it (21 Dec 2026)
+## What's in it (22 Dec 2026)
 
 | Piece | File | What it does |
 |---|---|---|
@@ -12,7 +12,9 @@ Playwright + pytest tests for Salesforce Lightning: a Python port of the design 
 | Door test | `tests/test_home.py` | Proves a test starts logged in (fails on the login page otherwise) |
 | Page object | `pages/account_page.py` | Locators and actions for Accounts (`goto`, `create_account`), role-based locators |
 | Page object fixture | `tests/conftest.py` (`account_page`) | Builds the page object on the test's own logged-in tab |
-| Account tests | `tests/test_account.py` | List view opens; create an Account and check its record page |
+| API test data with clean-up | `tests/conftest.py` (`api_account`), `utils/salesforce_api.py` | Creates an Account through the REST API before the test and deletes it after `yield`, pass or fail |
+| Account tests | `tests/test_account.py` | List view opens; create an Account and check its record page; open an Account created through the API |
+| Failure evidence | `pytest.ini` | A failed test saves a screenshot and a trace in `test-results/` (git-ignored) |
 | Unique names | `utils/names.py` | `unique_name("Account")` → `Account 3f9a2c1e`, so parallel runs never clash |
 
 Every file starts with a header: the problem it solves, its steps in run order and **HOW IT'S LINKED** (what calls it, what it calls).
@@ -36,7 +38,8 @@ Secrets stay out of Git: `.env` and the saved login (`playwright/.auth/`) are gi
 - [x] Repo set-up: pinned packages, `.gitignore`, `pytest.ini` with strict markers
 - [x] Log in once via the Salesforce CLI; door test
 - [x] Account page object + fixture + tests
-- [ ] Clean-up: delete test records after each test (fixture teardown after `yield`)
+- [x] API test data: created before the test, deleted after it (fixture teardown after `yield`)
+- [ ] Clean-up for the Account created through the UI
 - [ ] Data-driven tests with `parametrize`
 - [ ] Markers (`smoke`, `regression`) in use
 - [ ] CI on GitHub Actions
