@@ -24,7 +24,8 @@
 #   3. pass or fail, the fixture then deletes the Account
 #
 # HOW IT'S LINKED
-#   Run by:  pytest (`pytest` or `pytest tests/test_account.py`)
+#   Run by:  pytest (`pytest` or `pytest tests/test_account.py`);
+#            `pytest -m smoke` runs only test_creates_an_account from this file
 #   Uses:    fixtures `page` (pytest-playwright) and `account_page`
 #            (tests/conftest.py) → pages/account_page.py (goto, create_account);
 #            fixtures `api_account` and `account_name` (tests/conftest.py)
@@ -40,6 +41,8 @@
 
 # re: text patterns (TS: /.../); used for the address check.
 import re
+# pytest: used for the @pytest.mark.smoke label.
+import pytest
 
 # Page: the type of the `page` parameter (type hint only);
 # expect: Playwright's retrying check (TS: expect).
@@ -60,6 +63,9 @@ def test_accounts_tab_opens(page: Page, account_page):
 # Create an Account through the UI and check its record page shows it.
 # `account_name` = the unique name from the fixture, e.g. "Account 3f9a2c1e"; the
 # fixture deletes the Account with that name afterwards, pass or fail.
+# smoke = part of the quick set (`pytest -m smoke`): creating an Account proves
+# login, the form, saving and the record page in one go.
+@pytest.mark.smoke
 def test_creates_an_account(page: Page, account_page, account_name):
     # The New button is on the list view, so open it first.
     account_page.goto()

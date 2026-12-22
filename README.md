@@ -16,6 +16,8 @@ Playwright + pytest tests for Salesforce Lightning: a Python port of the design 
 | Account tests | `tests/test_account.py` | List view opens; create an Account and check its record page; open an Account created through the API |
 | Clean-up for UI-created data | `tests/conftest.py` (`account_name`) | Hands the test a unique name, then deletes the Account with that name |
 | Failure evidence | `pytest.ini` | A failed test saves a screenshot and a trace in `test-results/` (git-ignored) |
+| Data-driven test | `tests/test_addresses.py`, `utils/addresses.py`, `data/addresses.csv` | One test runs once per CSV row, with the expected result in the file and the postcode in the test name |
+| Smoke set | `@pytest.mark.smoke` on 2 tests | `pytest -m smoke` runs the Home check and Account creation only |
 | Unique names | `utils/names.py` | `unique_name("Account")` → `Account 3f9a2c1e`, so parallel runs never clash |
 
 Every file starts with a header: the problem it solves, its steps in run order and **HOW IT'S LINKED** (what calls it, what it calls).
@@ -29,7 +31,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
 cp .env.example .env          # fill in SF_ORG_ALIAS and SF_BASE_URL
-pytest -v
+pytest -v                     # everything
+pytest -m smoke -v            # the smoke set only
 ```
 
 Secrets stay out of Git: `.env` and the saved login (`playwright/.auth/`) are git-ignored.
@@ -41,6 +44,7 @@ Secrets stay out of Git: `.env` and the saved login (`playwright/.auth/`) are gi
 - [x] Account page object + fixture + tests
 - [x] API test data: created before the test, deleted after it (fixture teardown after `yield`)
 - [x] Clean-up for the Account created through the UI (`account_name` fixture deletes by unique name)
-- [ ] Data-driven tests with `parametrize`
-- [ ] Markers (`smoke`, `regression`) in use
+- [x] Data-driven test with `parametrize`, rows from a CSV file
+- [x] `smoke` marker in use
+- [ ] `regression` marker in use
 - [ ] CI on GitHub Actions
