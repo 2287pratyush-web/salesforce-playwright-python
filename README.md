@@ -19,6 +19,7 @@ Playwright + pytest tests for Salesforce Lightning: a Python port of the design 
 | Data-driven test | `tests/test_addresses.py`, `utils/addresses.py`, `data/addresses.csv` | One test runs once per CSV row, with the expected result in the file and the postcode in the test name |
 | Faked vendor answers | `tests/test_booking.py`, `demo/booking.html` | `page.route` answers in place of a vendor with no test environment: a slot, no slots, a 503. `demo/booking.html` is a stand-in page, not Salesforce |
 | Card form in an iframe | `tests/test_payment.py`, `demo/payment.html`, `demo/card-form.html` | `frame_locator` points at the embedded card form: an accepted card confirms the order, a declined card doesn't. Stand-in pages, no real payment |
+| New tab and file upload | `tests/test_contract.py`, `demo/order.html`, `demo/contract.html`, `data/signed-contract.pdf` | `expect_popup` catches the tab a link opens; `set_input_files` uploads a file without the computer's file window. Stand-in pages, made-up file |
 | Smoke set | `@pytest.mark.smoke` on 2 tests | `pytest -m smoke` runs the Home check and Account creation only |
 | Unique names | `utils/names.py` | `unique_name("Account")` → `Account 3f9a2c1e`, so parallel runs never clash |
 
@@ -50,5 +51,6 @@ Secrets stay out of Git: `.env` and the saved login (`playwright/.auth/`) are gi
 - [x] `smoke` marker in use
 - [x] Fake another system's answers with `page.route`, including its failures
 - [x] Test a form inside an iframe with `frame_locator`, including a declined card
+- [x] Follow a link into a new tab with `expect_popup` and upload a file there
 - [ ] `regression` marker in use
 - [ ] CI on GitHub Actions

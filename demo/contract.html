@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  demo/contract.html: a small stand-in for a contract page, used by
+  tests/test_contract.py. It is NOT a Salesforce page.
+
+  demo/order.html opens it in a new browser tab. The customer chooses a signed
+  contract file and clicks Upload; the page then shows "<file name> received".
+  Nothing leaves this machine: the page only reads the file's name.
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Your contract</title></head>
+<body>
+  <h1>Your contract</h1>
+  <label>Signed contract <input type="file" id="file"></label>
+  <button id="upload">Upload</button>
+  <p role="status" id="result"></p>
+
+  <script>
+    // Runs on Upload: shows the chosen file's name, or asks for a file.
+    document.getElementById('upload').addEventListener('click', () => {
+      const file = document.getElementById('file').files[0];
+      document.getElementById('result').textContent =
+        file ? file.name + ' received' : 'Choose a file first';
+    });
+  </script>
+</body>
+</html>
