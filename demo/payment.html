@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  demo/payment.html: a small stand-in for an order's payment page, used by
+  tests/test_payment.py. It is NOT a Salesforce page.
+
+  The card form is not part of this page. It is a second page, card-form.html,
+  shown in a box (an iframe), the way payment providers embed their card form.
+  When the card is accepted, the form sends "paid" to this page, and this page
+  shows "Order confirmed".
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Pay for your order</title></head>
+<body>
+  <h1>Pay for your order</h1>
+  <iframe title="Payment" src="card-form.html" width="420" height="180"></iframe>
+  <p role="status" id="order"></p>
+
+  <script>
+    // Runs when the card form sends a message to this page.
+    window.addEventListener('message', (event) => {
+      if (event.data === 'paid') {
+        document.getElementById('order').textContent = 'Order confirmed';
+      }
+    });
+  </script>
+</body>
+</html>

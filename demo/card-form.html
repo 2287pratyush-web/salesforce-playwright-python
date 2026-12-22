@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--
+  demo/card-form.html: a stand-in for a payment provider's card form, shown
+  inside demo/payment.html. No payment is made and nothing is sent anywhere.
+
+  Test cards (made-up behaviour, like a provider's test mode):
+    4000 0000 0000 0002  declined
+    any other number     accepted
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Card form</title></head>
+<body>
+  <label for="card">Card number</label>
+  <input id="card" autocomplete="off">
+  <button id="pay">Pay</button>
+  <p role="status" id="result"></p>
+
+  <script>
+    document.getElementById('pay').addEventListener('click', () => {
+      const card = document.getElementById('card').value.replaceAll(' ', '');
+      const result = document.getElementById('result');
+      if (card === '4000000000000002') {
+        result.textContent = 'Card declined';
+      } else {
+        result.textContent = 'Payment accepted';
+        // Tell the page around this form that the money was taken.
+        window.parent.postMessage('paid', '*');
+      }
+    });
+  </script>
+</body>
+</html>
