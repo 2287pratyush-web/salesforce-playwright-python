@@ -16,6 +16,8 @@
 #      returns the new Id
 #   4. after the test, delete_account(account_id) sends a DELETE for that Id
 #      and checks for 204 (= deleted, nothing sent back)
+# For an Account made by clicking in the UI there is no Id, so
+# delete_account_by_name(name) finds it with a SOQL query first, then deletes it.
 #
 # SECURITY: the access token is a live key to the org. Never print, log or
 # commit it.

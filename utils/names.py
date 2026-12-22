@@ -15,9 +15,7 @@
 # HOW IT'S LINKED
 #   Called by: tests/conftest.py (fixtures api_account and account_name)
 #   Calls:     uuid (built into Python: no pip install needed)
-# History: written by Pratyush on 18 Dec as the PY-01 solo task in his
-#          pytest-practice folder; type hints added after a review comment;
-#          copied into this repo unchanged on 21 Dec (PY-02).
+# History: written on 18 Dec in a practice folder; moved here on 21 Dec.
 # =============================================================================
 
 # uuid: Python's built-in module for random unique IDs (TS: crypto.randomUUID()).

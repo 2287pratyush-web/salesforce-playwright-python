@@ -30,7 +30,8 @@
 #   Used by:  tests/test_home.py, tests/test_account.py
 #   Calls:    utils/salesforce_login.py (get_login_url); pages/account_page.py
 #             (AccountPage); utils/salesforce_api.py (create_account,
-#             delete_account, delete_account_by_name); utils/names.py (unique_name); `browser` and
+#             delete_account, delete_account_by_name); utils/names.py
+#             (unique_name); `browser` and
 #             `browser_context_args` from pytest-playwright
 #   Reads:    .env (SF_BASE_URL); Writes: playwright/.auth/admin.json (git-ignored)
 # =============================================================================

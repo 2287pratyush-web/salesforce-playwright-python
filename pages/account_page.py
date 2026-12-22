@@ -20,10 +20,9 @@
 #             test_creates_an_account)
 #   Calls:    Playwright's sync API (playwright.sync_api); goto() relies on
 #             "base_url" (SF_BASE_URL from .env), set in tests/conftest.py
-# History: written by Pratyush on 21 Dec (PY-02) from AccountPage.ts + his
-#          practice pages/login_page.py: 6 gaps filled; the first goto address
-#          (/lightning/page/accounts) was wrong, found from the run evidence
-#          (Salesforce quietly redirected; 0 "New" buttons).
+# History: ported on 21 Dec from AccountPage.ts. The first goto address
+#          (/lightning/page/accounts) was wrong: Salesforce quietly redirected
+#          and there was no "New" button to click.
 # =============================================================================
 
 # Page = Playwright's type for one browser tab. Only for the type hint below
@@ -43,8 +42,8 @@ class AccountPage:
         # The "New" button on the Accounts list view (opens the New Account form).
         # Found by role + the text a user sees, never Salesforce's generated ids.
         # exact=True = only a button named exactly "New" (otherwise name matching
-        # is "contains", case-insensitive). Not in the TS version: his addition,
-        # a little stricter. Used by: create_account().
+        # is "contains", case-insensitive). The TS version leaves this out:
+        # exact is stricter. Used by: create_account().
         self.new_button = page.get_by_role("button", name="New", exact=True)
         # The "Account Name" box on the New Account form. Used by: create_account().
         self.name_box = page.get_by_role("textbox", name="Account Name")

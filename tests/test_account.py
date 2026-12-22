@@ -31,12 +31,11 @@
 #            → utils/salesforce_api.py and utils/names.py
 #   Writes:  real Accounts in the test org while running; the fixtures delete
 #            them, so nothing is left behind
-# History: written by Pratyush on 21 Dec (PY-02): 6 gaps, all right first time
-#          → 3 passed. Negative proof (Coach, the heading check changed
-#          temporarily to "Not My Account"): 1 failed, "element(s) not found",
-#          so the check really looks for the name the test created.
-#          22 Dec: the api_account test, written from two comments. Broken on
-#          purpose ("Wrong Name"): 1 failed, and 0 Accounts left in the org.
+# History: each check was proven by breaking it on purpose.
+#          21 Dec: heading check changed to "Not My Account" → 1 failed,
+#          "element(s) not found".
+#          22 Dec: heading check changed to "Wrong Name" in the api_account test
+#          → 1 failed, and 0 Accounts left in the org (the clean-up still ran).
 # =============================================================================
 
 # re: text patterns (TS: /.../); used for the address check.
