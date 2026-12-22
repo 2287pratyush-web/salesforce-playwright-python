@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  demo/booking.html: a small stand-in for a booking page, used by
+  tests/test_booking.py. It is NOT a Salesforce page.
+
+  When you click "Show slots", this page itself (the browser) calls the booking
+  vendor for free engineer slots. The vendor address below is made up
+  (".example" addresses never exist), like a vendor with no test environment.
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Book your engineer</title></head>
+<body>
+  <h1>Book your engineer</h1>
+  <button id="show">Show slots</button>
+  <p role="status" id="message"></p>
+  <ul id="slots"></ul>
+
+  <script>
+    const VENDOR = 'https://vendor.example/slots';
+    const message = document.getElementById('message');
+    const list = document.getElementById('slots');
+
+    document.getElementById('show').addEventListener('click', async () => {
+      message.textContent = 'Loading...';
+      list.replaceChildren();
+      try {
+        const response = await fetch(VENDOR);
+        // 200-299 = ok. Anything else (e.g. 503) jumps to catch below.
+        if (!response.ok) throw new Error('Vendor error ' + response.status);
+        const slots = await response.json().catch(() => []);
+        for (const slot of slots) {
+          const item = document.createElement('li');
+          item.textContent = slot;
+          list.append(item);
+        }
+        message.textContent = slots.length ? 'Choose a slot' : 'No slots available';
+      } catch {
+        message.textContent = 'Booking is unavailable. Please try again later.';
+      }
+    });
+  </script>
+</body>
+</html>
