@@ -22,7 +22,7 @@
 #
 # HOW IT'S LINKED
 #   Used by:  tests/conftest.py (fixture api_account: create before the test,
-#             delete after it)
+#             delete after it; fixture account_name: delete by name after it)
 #   Reads:    SF_ORG_ALIAS from .env, via python-dotenv
 #   Calls:    the Salesforce CLI (`sf`), which must be installed and logged in;
 #             then the org's REST API, with the requests package
@@ -72,7 +72,7 @@ def sf_json(*words: str) -> dict:
 #
 # @cache: the commands run on the first call only; later calls get the
 # remembered answer (TS: the `cached` variable).
-# Called by: create_account() and delete_account().
+# Called by: create_account(), delete_account(), delete_account_by_name().
 @cache
 def get_session() -> dict:
     org = sf_json("org", "display")
@@ -81,6 +81,8 @@ def get_session() -> dict:
         # e.g. https://<your-org>.my.salesforce.com/services/data/v68.0/sobjects/Account
         "accounts_url": f"{org['instanceUrl']}/services/data/v{org['apiVersion']}/sobjects/Account",
         # The key, sent the standard way (Postman: Authorization tab, Bearer Token).
+        # Where SOQL queries go. Used by: delete_account_by_name().
+        "query_url": f"{org['instanceUrl']}/services/data/v{org['apiVersion']}/query",
         "headers": {"Authorization": f"Bearer {auth['accessToken']}"},
     }
 
@@ -100,7 +102,8 @@ def create_account(name: str) -> str:
 
 
 # Delete one Account by its Id. Returns nothing: it changes the org.
-# Called by: tests/conftest.py, fixture api_account (after yield).
+# Called by: tests/conftest.py, fixture api_account (after yield), and
+# delete_account_by_name() below.
 def delete_account(account_id: str) -> None:
     session = get_session()
     # DELETE = remove. The Id at the end of the address says which record.
@@ -108,3 +111,23 @@ def delete_account(account_id: str) -> None:
                                headers=session["headers"], timeout=TIMEOUT_SECONDS)
     # 204 = deleted, nothing sent back. 404 = it was already gone.
     assert response.status_code == 204, f"{response.status_code}: {response.text}"
+
+
+# Delete the Account with exactly this name, if there is one. For Accounts made
+# through the UI: there the test knows the name, not the Id. Safe because the
+# tests use unique names (utils/names.py).
+# No match is not an error: the test may have failed before it clicked Save.
+# Called by: tests/conftest.py, fixture account_name (after yield).
+def delete_account_by_name(name: str) -> None:
+    session = get_session()
+    # A quote inside a SOQL text value must be written \' (backslash first).
+    safe_name = name.replace("\\", "\\\\").replace("'", "\\'")
+    # GET = read. Same query as: sf data query -q "SELECT Id FROM Account ..."
+    response = requests.get(session["query_url"], headers=session["headers"],
+                            params={"q": f"SELECT Id FROM Account WHERE Name = '{safe_name}'"},
+                            timeout=TIMEOUT_SECONDS)
+    # 200 = OK, here is the answer.
+    assert response.status_code == 200, f"{response.status_code}: {response.text}"
+    # One dictionary per record found; an empty list means nothing to delete.
+    for record in response.json()["records"]:
+        delete_account(record["Id"])

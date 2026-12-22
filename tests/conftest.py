@@ -22,13 +22,15 @@
 #      its own logged-in tab (fixture account_page, once per test)
 #   7. a test that asks for `api_account` gets a real Account made through the
 #      API; after the test, pass or fail, the fixture deletes it
+#   8. a test that asks for `account_name` gets a unique name to type in the
+#      UI; after the test, the fixture deletes the Account with that name
 #
 # HOW IT'S LINKED
 #   Run by:   pytest, automatically (any test that asks for `page`)
 #   Used by:  tests/test_home.py, tests/test_account.py
 #   Calls:    utils/salesforce_login.py (get_login_url); pages/account_page.py
 #             (AccountPage); utils/salesforce_api.py (create_account,
-#             delete_account); utils/names.py (unique_name); `browser` and
+#             delete_account, delete_account_by_name); utils/names.py (unique_name); `browser` and
 #             `browser_context_args` from pytest-playwright
 #   Reads:    .env (SF_BASE_URL); Writes: playwright/.auth/admin.json (git-ignored)
 # =============================================================================
@@ -58,10 +60,10 @@ from playwright.sync_api import expect
 from utils.salesforce_login import get_login_url
 # AccountPage: pages/account_page.py (the page object the account_page fixture builds).
 from pages.account_page import AccountPage
-# create_account / delete_account: utils/salesforce_api.py, one REST call each
-# (used by the api_account fixture).
-from utils.salesforce_api import create_account, delete_account
-# unique_name: utils/names.py, e.g. "API Account 3f9a2c1e" (api_account fixture).
+# From utils/salesforce_api.py (REST calls, no browser): create_account and
+# delete_account for the api_account fixture, delete_account_by_name for account_name.
+from utils.salesforce_api import create_account, delete_account, delete_account_by_name
+# unique_name: utils/names.py, e.g. "API Account 3f9a2c1e" (api_account, account_name).
 from utils.names import unique_name
 
 # Where the key card is saved. Git-ignored (.gitignore: playwright/.auth/),
@@ -140,3 +142,17 @@ def api_account():
 
     # Clean-up: delete exactly the Account created above
     delete_account(account_id)
+
+# A unique name for a test that creates its Account by CLICKING (New → Save).
+# That test never sees the Id, so this fixture owns the name instead: it hands
+# the name over, then deletes whatever Account has it. If the test failed before
+# Save, there is no such Account and the delete does nothing.
+# Used by: tests/test_account.py, test_creates_an_account.
+@pytest.fixture
+def account_name():
+    # Precondition: make a unique name that starts with "Account"
+    name = unique_name("Account")
+    # Hand the name to the test (just the text, no dictionary)
+    yield name
+    # Clean-up: delete the Account with this name
+    delete_account_by_name(name)

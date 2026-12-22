@@ -13,8 +13,7 @@
 #   4. the f-string joins prefix + space + code: "Acme 831b4327"
 #
 # HOW IT'S LINKED
-#   Called by: tests/test_account.py (test_creates_an_account);
-#              tests/conftest.py (fixture api_account)
+#   Called by: tests/conftest.py (fixtures api_account and account_name)
 #   Calls:     uuid (built into Python: no pip install needed)
 # History: written by Pratyush on 18 Dec as the PY-01 solo task in his
 #          pytest-practice folder; type hints added after a review comment;
@@ -27,8 +26,7 @@ import uuid
 
 # prefix: str  = type hint: the caller passes text (a hint only, not checked).
 # -> str       = type hint: the function gives back text.
-# Called by: tests/test_account.py (test_creates_an_account) and
-# tests/conftest.py (fixture api_account).
+# Called by: tests/conftest.py (fixtures api_account and account_name).
 def unique_name(prefix: str) -> str:
     # f"..." puts values into the text (TS: backticks + ${}).
     # str(uuid.uuid4()) = a new random UUID as text; [:8] = its first 8

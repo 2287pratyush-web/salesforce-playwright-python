@@ -11,10 +11,11 @@
 # STEPS, in run order, for test_creates_an_account:
 #   1. pytest sees the test asks for `page` and `account_page` → conftest.py
 #      gives a logged-in tab and builds AccountPage on that same tab
-#   2. unique_name("Account") makes e.g. "Account 3f9a2c1e" (no clash with
-#      other runs or tests running at the same time)
+#   2. the account_name fixture hands over e.g. "Account 3f9a2c1e" (unique, so
+#      no clash with other runs or tests running at the same time)
 #   3. goto() opens the Accounts list → create_account() clicks New, types, Saves
 #   4. the check: a heading with that name is visible (the record page)
+#   5. pass or fail, the account_name fixture deletes that Account
 #
 # STEPS, in run order, for test_api_account_shows_on_its_record_page:
 #   1. the api_account fixture creates the Account through the API and hands
@@ -26,11 +27,10 @@
 #   Run by:  pytest (`pytest` or `pytest tests/test_account.py`)
 #   Uses:    fixtures `page` (pytest-playwright) and `account_page`
 #            (tests/conftest.py) → pages/account_page.py (goto, create_account);
-#            fixture `api_account` (tests/conftest.py) → utils/salesforce_api.py;
-#            utils/names.py (unique_name)
-#   Writes:  one real Account in AFDevOrg1 per run of test_creates_an_account
-#            (not cleaned up yet: it is made through the UI);
-#            the api_account test leaves nothing behind
+#            fixtures `api_account` and `account_name` (tests/conftest.py)
+#            → utils/salesforce_api.py and utils/names.py
+#   Writes:  real Accounts in the test org while running; the fixtures delete
+#            them, so nothing is left behind
 # History: written by Pratyush on 21 Dec (PY-02): 6 gaps, all right first time
 #          → 3 passed. Negative proof (Coach, the heading check changed
 #          temporarily to "Not My Account"): 1 failed, "element(s) not found",
@@ -46,9 +46,6 @@ import re
 # expect: Playwright's retrying check (TS: expect).
 from playwright.sync_api import Page, expect
 
-# unique_name: our helper, utils/names.py (TS: uniqueName).
-from utils.names import unique_name
-
 
 # The Accounts list view opens. `page` and `account_page` are the test asking
 # pytest by NAME: pytest finds the fixtures with those names and hands in the
@@ -62,9 +59,9 @@ def test_accounts_tab_opens(page: Page, account_page):
 
 
 # Create an Account through the UI and check its record page shows it.
-def test_creates_an_account(page: Page, account_page):
-    # A new name every run, e.g. "Account 3f9a2c1e".
-    account_name = unique_name("Account")
+# `account_name` = the unique name from the fixture, e.g. "Account 3f9a2c1e"; the
+# fixture deletes the Account with that name afterwards, pass or fail.
+def test_creates_an_account(page: Page, account_page, account_name):
     # The New button is on the list view, so open it first.
     account_page.goto()
     # New → type the name → Save (all inside the page object).

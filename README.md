@@ -14,6 +14,7 @@ Playwright + pytest tests for Salesforce Lightning: a Python port of the design 
 | Page object fixture | `tests/conftest.py` (`account_page`) | Builds the page object on the test's own logged-in tab |
 | API test data with clean-up | `tests/conftest.py` (`api_account`), `utils/salesforce_api.py` | Creates an Account through the REST API before the test and deletes it after `yield`, pass or fail |
 | Account tests | `tests/test_account.py` | List view opens; create an Account and check its record page; open an Account created through the API |
+| Clean-up for UI-created data | `tests/conftest.py` (`account_name`) | Hands the test a unique name, then deletes the Account with that name |
 | Failure evidence | `pytest.ini` | A failed test saves a screenshot and a trace in `test-results/` (git-ignored) |
 | Unique names | `utils/names.py` | `unique_name("Account")` → `Account 3f9a2c1e`, so parallel runs never clash |
 
@@ -39,7 +40,7 @@ Secrets stay out of Git: `.env` and the saved login (`playwright/.auth/`) are gi
 - [x] Log in once via the Salesforce CLI; door test
 - [x] Account page object + fixture + tests
 - [x] API test data: created before the test, deleted after it (fixture teardown after `yield`)
-- [ ] Clean-up for the Account created through the UI
+- [x] Clean-up for the Account created through the UI (`account_name` fixture deletes by unique name)
 - [ ] Data-driven tests with `parametrize`
 - [ ] Markers (`smoke`, `regression`) in use
 - [ ] CI on GitHub Actions
