@@ -31,6 +31,9 @@
 from playwright.sync_api import Page
 
 
+# The page object: one class for the Accounts screens (TS: export class
+# AccountPage). A class is only a blueprint: nothing runs until a fixture
+# calls AccountPage(page).
 class AccountPage:
     # __init__ runs when someone writes AccountPage(page) (TS: the constructor).
     # `self` = this object (TS: `this`). `page: Page` = a parameter with a type hint.
@@ -59,6 +62,7 @@ class AccountPage:
     # redirects somewhere else and the NEXT step (the New click) times out.
     # Called by: both tests in tests/test_account.py.
     def goto(self):
+        # Go there in the stored tab. Returns nothing: it changes the browser.
         self.page.goto("/lightning/o/Account/list")
 
     # New → type the name → Save. Call goto() first: the New button is on the list view.

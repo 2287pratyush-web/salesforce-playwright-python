@@ -43,6 +43,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+# Ask the CLI for a one-time login link and return it as text.
+# Called by: tests/conftest.py, fixture admin_key_card (once per run).
 def get_login_url() -> str:
     # Which org? os.environ["..."] stops with KeyError: 'SF_ORG_ALIAS' if the
     # setting is missing, which names the problem. os.getenv("...") would

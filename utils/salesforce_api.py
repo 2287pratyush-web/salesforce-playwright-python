@@ -58,11 +58,13 @@ TIMEOUT_SECONDS = 30
 # *words = "any number of pieces of text", collected into one tuple.
 # Called by: get_session() (twice).
 def sf_json(*words: str) -> dict:
+    # The command as a list, one item per word. *words unpacks the pieces passed in.
     command = ["sf", *words, "--target-org", os.environ["SF_ORG_ALIAS"], "--json"]
     # NO_COLOR / FORCE_COLOR=0 keep colour codes out of the JSON text.
     env = {**os.environ, "NO_COLOR": "1", "FORCE_COLOR": "0"}
     # check=True: stop with an error if sf fails (e.g. the CLI login expired).
     done = subprocess.run(command, capture_output=True, text=True, check=True, env=env)
+    # stdout = the JSON text sf printed → a dictionary; keep only its "result" part.
     return json.loads(done.stdout)["result"]
 
 
@@ -77,14 +79,17 @@ def sf_json(*words: str) -> dict:
 # Called by: create_account(), delete_account(), delete_account_by_name().
 @cache
 def get_session() -> dict:
+    # Command 1: gives the org address and API version (its token is hidden).
     org = sf_json("org", "display")
+    # Command 2: gives the real token, and nothing else we need.
     auth = sf_json("org", "auth", "show-access-token")
+    # Put the pieces together, ready for the three functions below.
     return {
         # e.g. https://<your-org>.my.salesforce.com/services/data/v68.0/sobjects/Account
         "accounts_url": f"{org['instanceUrl']}/services/data/v{org['apiVersion']}/sobjects/Account",
-        # The key, sent the standard way (Postman: Authorization tab, Bearer Token).
         # Where SOQL queries go. Used by: delete_account_by_name().
         "query_url": f"{org['instanceUrl']}/services/data/v{org['apiVersion']}/query",
+        # The key, sent the standard way (Postman: Authorization tab, Bearer Token).
         "headers": {"Authorization": f"Bearer {auth['accessToken']}"},
     }
 
@@ -92,6 +97,7 @@ def get_session() -> dict:
 # Create one Account and return its new Id (text, e.g. "001g8...").
 # Called by: tests/conftest.py, fixture api_account (before yield).
 def create_account(name: str) -> str:
+    # Address and key (from memory after the first call).
     session = get_session()
     # POST = create. json= sends the record's fields as JSON.
     response = requests.post(session["accounts_url"], headers=session["headers"],
@@ -107,6 +113,7 @@ def create_account(name: str) -> str:
 # Called by: tests/conftest.py, fixture api_account (after yield), and
 # delete_account_by_name() below.
 def delete_account(account_id: str) -> None:
+    # Address and key (from memory after the first call).
     session = get_session()
     # DELETE = remove. The Id at the end of the address says which record.
     response = requests.delete(f"{session['accounts_url']}/{account_id}",
@@ -121,6 +128,7 @@ def delete_account(account_id: str) -> None:
 # No match is not an error: the test may have failed before it clicked Save.
 # Called by: tests/conftest.py, fixture account_name (after yield).
 def delete_account_by_name(name: str) -> None:
+    # Address and key (from memory after the first call).
     session = get_session()
     # A quote inside a SOQL text value must be written \' (backslash first).
     safe_name = name.replace("\\", "\\\\").replace("'", "\\'")
@@ -132,4 +140,5 @@ def delete_account_by_name(name: str) -> None:
     assert response.status_code == 200, f"{response.status_code}: {response.text}"
     # One dictionary per record found; an empty list means nothing to delete.
     for record in response.json()["records"]:
+        # SOQL answers use Salesforce's own field names, so "Id" has a capital I.
         delete_account(record["Id"])

@@ -78,6 +78,7 @@ AUTH_FILE = "playwright/.auth/admin.json"
 def admin_key_card(browser):
     # A throwaway browser window just for logging in (TS: the setup test's page).
     context = browser.new_context()
+    # One tab in that window. Not logged in yet.
     page = context.new_page()
 
     # Open the CLI login link: Salesforce logs us in, no password, no MFA.
@@ -88,7 +89,9 @@ def admin_key_card(browser):
     # Make the folder if needed, then save the cookies = the key card
     # (TS: page.context().storageState({ path: authFile })).
     Path(AUTH_FILE).parent.mkdir(parents=True, exist_ok=True)
+    # Write the cookies to the file: this is the key card.
     context.storage_state(path=AUTH_FILE)
+    # Close the login window; the tests use their own browsers.
     context.close()
 
     # Hand the file path to whoever asked (browser_context_args below).
@@ -136,6 +139,7 @@ def account_page(page):
 def api_account():
     # Precondition: a unique name, then create the Account and keep its Id
     name = unique_name("API Account")
+    # POST to Salesforce; returns the new Id, e.g. "001g8..." (utils/salesforce_api.py).
     account_id = create_account(name)
 
     # Hand both values to the test, then wait here until it finishes
