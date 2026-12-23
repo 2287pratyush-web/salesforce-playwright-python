@@ -15,11 +15,11 @@
 #      opens the new Account's record page (the TEST checks it)
 #
 # HOW IT'S LINKED
-#   Built by: tests/conftest.py, fixture `account_page` (AccountPage(page))
-#   Used by:  tests/test_account.py (test_accounts_tab_opens,
+#   Built by: tests/logged_in/conftest.py, fixture `account_page` (AccountPage(page))
+#   Used by:  tests/logged_in/test_account.py (test_accounts_tab_opens,
 #             test_creates_an_account)
 #   Calls:    Playwright's sync API (playwright.sync_api); goto() relies on
-#             "base_url" (SF_BASE_URL from .env), set in tests/conftest.py
+#             "base_url" (SF_BASE_URL from .env), set in tests/logged_in/conftest.py
 # History: ported on 21 Dec from AccountPage.ts. The first goto address
 #          (/lightning/page/accounts) was wrong: Salesforce quietly redirected
 #          and there was no "New" button to click.
@@ -37,7 +37,7 @@ from playwright.sync_api import Page
 class AccountPage:
     # __init__ runs when someone writes AccountPage(page) (TS: the constructor).
     # `self` = this object (TS: `this`). `page: Page` = a parameter with a type hint.
-    # Called by: tests/conftest.py, fixture account_page.
+    # Called by: tests/logged_in/conftest.py, fixture account_page.
     def __init__(self, page: Page):
         # Keep the tab (the SAME tab as the test's `page`, because the fixture
         # passes that tab in), so the methods below can use it.
@@ -60,7 +60,7 @@ class AccountPage:
     # Object list views follow /lightning/o/<Object>/list; Home is different
     # (/lightning/page/home). A wrong path doesn't fail here: Salesforce
     # redirects somewhere else and the NEXT step (the New click) times out.
-    # Called by: both tests in tests/test_account.py.
+    # Called by: both tests in tests/logged_in/test_account.py.
     def goto(self):
         # Go there in the stored tab. Returns nothing: it changes the browser.
         self.page.goto("/lightning/o/Account/list")
@@ -68,7 +68,7 @@ class AccountPage:
     # New → type the name → Save. Call goto() first: the New button is on the list view.
     # `name: str` = the test hands in text; the tests pass the result of
     # unique_name(), e.g. "Account 3f9a2c1e".
-    # Called by: tests/test_account.py, test_creates_an_account.
+    # Called by: tests/logged_in/test_account.py, test_creates_an_account.
     def create_account(self, name: str):
         # Click "New": the New Account form opens (auto-waits until clickable).
         self.new_button.click()

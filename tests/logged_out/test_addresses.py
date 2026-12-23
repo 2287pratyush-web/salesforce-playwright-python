@@ -1,12 +1,12 @@
 # =============================================================================
-# tests/test_addresses.py: a data-driven test. One test, run once per row of
+# tests/logged_out/test_addresses.py: a data-driven test. One test, run once per row of
 # data/addresses.csv. No browser and no Salesforce org needed.
 #
 # PROBLEM IT SOLVES: a `for` loop of checks inside one test stops at the first
 # bad row and hides the rest. Here every row is its own test, with its own pass
 # or fail and its postcode in the name. A new case = a new row, no code change.
 #
-# STEPS, in run order, for `pytest tests/test_addresses.py -v`:
+# STEPS, in run order, for `pytest tests/logged_out/test_addresses.py -v`:
 #   1. pytest reads this file and reaches the parametrize line → read_addresses()
 #      runs and returns the CSV rows, before any test starts
 #   2. row_name() runs once per row and gives each test its name,
@@ -15,7 +15,8 @@
 #      compared with the actual result (from the checker)
 #
 # HOW IT'S LINKED
-#   Run by:  pytest (`pytest -k SN78QT` runs one row only)
+#   Run by:  the logged-out-tests job in .gitlab-ci.yml, and pytest
+#            (`pytest -k SN78QT` runs one row only)
 #   Calls:   utils/addresses.py (read_addresses, is_valid_postcode)
 #   Reads:   data/addresses.csv, through read_addresses()
 # History: 22 Dec: comparing the cell with True (no quotes) gave 3 failed, because

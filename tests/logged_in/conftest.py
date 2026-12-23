@@ -1,5 +1,5 @@
 # =============================================================================
-# tests/conftest.py: shared pytest fixtures. pytest finds this file by its name;
+# tests/logged_in/conftest.py: shared pytest fixtures. pytest finds this file by its name;
 # tests never import it. (TypeScript equivalent: tests/auth.setup.ts + the
 # `storageState` line in playwright.config.ts, in salesforce-playwright-framework.)
 #
@@ -25,15 +25,23 @@
 #   8. a test that asks for `account_name` gets a unique name to type in the
 #      UI; after the test, the fixture deletes the Account with that name
 #
+# WHY IT SITS IN tests/logged_in/: pytest offers a conftest.py's fixtures to the
+# tests in its own folder and the folders below it, and to no others. The tests
+# in tests/logged_out/ therefore get pytest-playwright's plain `page`, never log
+# in, and can run in CI without a Salesforce login.
+#
 # HOW IT'S LINKED
-#   Run by:   pytest, automatically (any test that asks for `page`)
-#   Used by:  tests/test_home.py, tests/test_account.py
+#   Run by:   pytest, automatically (any test in this folder that asks for `page`)
+#   Used by:  tests/logged_in/test_home.py, tests/logged_in/test_account.py
 #   Calls:    utils/salesforce_login.py (get_login_url); pages/account_page.py
 #             (AccountPage); utils/salesforce_api.py (create_account,
 #             delete_account, delete_account_by_name); utils/names.py
 #             (unique_name); `browser` and
 #             `browser_context_args` from pytest-playwright
 #   Reads:    .env (SF_BASE_URL); Writes: playwright/.auth/admin.json (git-ignored)
+# History: 23 Dec: it was in tests/, so in CI even the demo-page tests tried to
+#   log in and stopped with KeyError: 'SF_ORG_ALIAS' (.env is git-ignored, so the
+#   CI machine has no such setting). Moved here with the two test files that need it.
 # =============================================================================
 
 # --- Imports: the tools this file uses ("import X" = the whole toolbox, used
@@ -134,7 +142,7 @@ def account_page(page):
 # would be skipped by a failed check above it.
 # If create_account itself fails (e.g. expired CLI login), the test shows E
 # (error), not F, and nothing below yield runs: there is nothing to delete.
-# Used by: tests/test_account.py, test_api_account_shows_on_its_record_page.
+# Used by: tests/logged_in/test_account.py, test_api_account_shows_on_its_record_page.
 @pytest.fixture
 def api_account():
     # Precondition: a unique name, then create the Account and keep its Id
@@ -152,7 +160,7 @@ def api_account():
 # That test never sees the Id, so this fixture owns the name instead: it hands
 # the name over, then deletes whatever Account has it. If the test failed before
 # Save, there is no such Account and the delete does nothing.
-# Used by: tests/test_account.py, test_creates_an_account.
+# Used by: tests/logged_in/test_account.py, test_creates_an_account.
 @pytest.fixture
 def account_name():
     # Precondition: make a unique name that starts with "Account"

@@ -1,5 +1,5 @@
 # =============================================================================
-# tests/test_home.py: the "door test": one tiny check that a test starts
+# tests/logged_in/test_home.py: the "door test": one tiny check that a test starts
 # already logged in to Salesforce. (TypeScript equivalent:
 # tests/logged-in/home.spec.ts in salesforce-playwright-framework.)
 #
@@ -15,8 +15,8 @@
 #      21 Dec: a run without the key card ended on "/?ec=302&startURL=...")
 #
 # HOW IT'S LINKED
-#   Run by:  pytest (`pytest`, `pytest tests/test_home.py` or `pytest -m smoke`)
-#   Uses:    the `page` fixture (pytest-playwright), set up by tests/conftest.py
+#   Run by:  pytest (`pytest`, `pytest tests/logged_in/test_home.py` or `pytest -m smoke`)
+#   Uses:    the `page` fixture (pytest-playwright), set up by tests/logged_in/conftest.py
 #            (admin_key_card + browser_context_args)
 # History: written 21 Dec by copying home.spec.ts (2 lines, both right first time).
 # =============================================================================

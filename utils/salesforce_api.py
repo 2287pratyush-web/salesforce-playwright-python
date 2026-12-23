@@ -23,7 +23,7 @@
 # commit it.
 #
 # HOW IT'S LINKED
-#   Used by:  tests/conftest.py (fixture api_account: create before the test,
+#   Used by:  tests/logged_in/conftest.py (fixture api_account: create before the test,
 #             delete after it; fixture account_name: delete by name after it)
 #   Reads:    SF_ORG_ALIAS from .env, via python-dotenv
 #   Calls:    the Salesforce CLI (`sf`), which must be installed and logged in;
@@ -95,7 +95,7 @@ def get_session() -> dict:
 
 
 # Create one Account and return its new Id (text, e.g. "001g8...").
-# Called by: tests/conftest.py, fixture api_account (before yield).
+# Called by: tests/logged_in/conftest.py, fixture api_account (before yield).
 def create_account(name: str) -> str:
     # Address and key (from memory after the first call).
     session = get_session()
@@ -110,7 +110,7 @@ def create_account(name: str) -> str:
 
 
 # Delete one Account by its Id. Returns nothing: it changes the org.
-# Called by: tests/conftest.py, fixture api_account (after yield), and
+# Called by: tests/logged_in/conftest.py, fixture api_account (after yield), and
 # delete_account_by_name() below.
 def delete_account(account_id: str) -> None:
     # Address and key (from memory after the first call).
@@ -126,7 +126,7 @@ def delete_account(account_id: str) -> None:
 # through the UI: there the test knows the name, not the Id. Safe because the
 # tests use unique names (utils/names.py).
 # No match is not an error: the test may have failed before it clicked Save.
-# Called by: tests/conftest.py, fixture account_name (after yield).
+# Called by: tests/logged_in/conftest.py, fixture account_name (after yield).
 def delete_account_by_name(name: str) -> None:
     # Address and key (from memory after the first call).
     session = get_session()

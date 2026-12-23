@@ -1,15 +1,62 @@
+# =============================================================================
+# .gitlab-ci.yml: the GitLab pipeline. GitLab finds this file by its name in the
+# repo root. (GitHub Actions equivalent: .github/workflows/playwright.yml in
+# salesforce-playwright-framework.)
+#
+# PROBLEM IT SOLVES: tests that only run when someone remembers to run them, on
+# a laptop where everything is already installed, prove little. Here they run on
+# a clean machine for every merge request and every night.
+#
+# STEPS, in run order:
+#   1. a merge request is opened or updated, or the nightly schedule starts
+#   2. GitLab reads this file and checks each job's `rules:`
+#   3. a runner (the machine that does the work) starts a fresh container from
+#      `image:` and copies the repo into it
+#   4. the `script:` lines run in order; the first one that fails makes the job red
+#   5. the `artifacts:` files are copied to GitLab, then the container is deleted
+#
+# HOW IT'S LINKED
+#   Runs:    tests/logged_out/ only. The tests in tests/logged_in/ need a
+#            Salesforce login, which this pipeline doesn't have [open]
+#   Reads:   requirements.txt (package versions), pytest.ini (screenshot and
+#            trace on failure)
+#   Writes:  test-results/ (screenshots, traces, junit.xml), kept by GitLab
+#   Set in GitLab, not in this file: the schedule's time (Build > Pipeline
+#            schedules) and "Pipelines must succeed" (Settings > Merge requests),
+#            which blocks a merge while the pipeline is red
+# History: 23 Dec: python:3.14-slim couldn't start Playwright (no browsers, a
+#   Linux library missing), so the job uses Playwright's image. A test broken on
+#   purpose left no screenshot behind until `artifacts:` was added.
+# =============================================================================
+
+# The job's name, shown in GitLab.
 logged-out-tests:
+  # The machine: Playwright's official image (Python, browsers, Linux libraries).
+  # The version must equal playwright== in requirements.txt; if they differ,
+  # Playwright looks for a browser version the image doesn't have.
   image: mcr.microsoft.com/playwright/python:v1.66.1-noble
+  # The commands, run in order inside the container.
   script:
+    # Install the exact package versions; the container starts without them.
     - pip install -r requirements.txt
+    # Run the folder, list each test (-v), and also write the results as JUnit XML.
     - pytest tests/logged_out -v --junitxml=test-results/junit.xml
+  # When to run: the job is added if ANY line matches what started the pipeline.
+  # With no rules, it would run on every push.
   rules:
+    # A merge request was opened or updated.
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    # The nightly schedule started it.
     - if: $CI_PIPELINE_SOURCE == "schedule"
+  # Files to keep after the container is deleted.
   artifacts:
+    # Pass or fail. The default (on_success) keeps nothing from a red run.
     when: always
+    # For people: screenshots and traces, opened from the job page (Browse).
     paths:
       - test-results/
+    # GitLab deletes them after a week.
     expire_in: 1 week
+    # For GitLab: the results file behind the merge request's test summary.
     reports:
       junit: test-results/junit.xml

@@ -1,5 +1,5 @@
 # =============================================================================
-# tests/test_booking.py: tests a page that depends on another company's system,
+# tests/logged_out/test_booking.py: tests a page that depends on another company's system,
 # without that system: Playwright answers in the vendor's place.
 #
 # PROBLEM IT SOLVES: the booking vendor has no test environment, so (1) nothing
@@ -25,8 +25,10 @@
 # through here; that needs a mock service behind the address Salesforce calls.
 #
 # HOW IT'S LINKED
-#   Run by:  pytest (`pytest tests/test_booking.py -v`)
-#   Uses:    the `page` fixture (pytest-playwright, set up by tests/conftest.py)
+#   Run by:  the logged-out-tests job in .gitlab-ci.yml, and pytest
+#            (`pytest tests/logged_out/test_booking.py -v`)
+#   Uses:    the `page` fixture (pytest-playwright's own: a plain browser tab, no
+#            Salesforce login; the login lives in tests/logged_in/conftest.py)
 #   Opens:   demo/booking.html (a stand-in page, not Salesforce)
 # History: the 503 test failed first: the page showed "No slots available"
 # because it never looked at the status. Fixed in the page; the test is unchanged.

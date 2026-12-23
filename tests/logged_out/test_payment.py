@@ -1,5 +1,5 @@
 # =============================================================================
-# tests/test_payment.py: pays on a page whose card form belongs to another
+# tests/logged_out/test_payment.py: pays on a page whose card form belongs to another
 # company and is shown in a box (an iframe).
 #
 # PROBLEM IT SOLVES: the Card number field is visible on screen, but
@@ -19,8 +19,10 @@
 #   "Order confirmed"                  -> on our page -> page.
 #
 # HOW IT'S LINKED
-#   Run by:  pytest (`pytest tests/test_payment.py -v`)
-#   Uses:    the `page` fixture (pytest-playwright, set up by tests/conftest.py)
+#   Run by:  the logged-out-tests job in .gitlab-ci.yml, and pytest
+#            (`pytest tests/logged_out/test_payment.py -v`)
+#   Uses:    the `page` fixture (pytest-playwright's own: a plain browser tab, no
+#            Salesforce login; the login lives in tests/logged_in/conftest.py)
 #   Opens:   demo/payment.html and, inside it, demo/card-form.html
 #            (stand-in pages: not Salesforce, not a real payment provider)
 # History: the first version used page.get_by_label("Card number") and stopped
