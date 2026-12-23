@@ -1,0 +1,5 @@
+postcode-tests:
+  image: python:3.14-slim
+  script:
+    - pip install -r requirements.txt
+    - pytest tests/test_addresses.py -v
