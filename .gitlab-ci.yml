@@ -5,6 +5,7 @@ logged-out-tests:
     - pytest tests/logged_out -v --junitxml=test-results/junit.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
   artifacts:
     when: always
     paths:
