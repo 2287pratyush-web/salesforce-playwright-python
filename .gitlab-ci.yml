@@ -5,3 +5,8 @@ logged-out-tests:
     - pytest tests/logged_out -v
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  artifacts:
+    when: always
+    paths:
+      - test-results/
+    expire_in: 1 week
