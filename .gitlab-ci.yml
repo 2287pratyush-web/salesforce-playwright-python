@@ -2,7 +2,7 @@ logged-out-tests:
   image: mcr.microsoft.com/playwright/python:v1.66.1-noble
   script:
     - pip install -r requirements.txt
-    - pytest tests/logged_out -v
+    - pytest tests/logged_out -v --junitxml=test-results/junit.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   artifacts:
@@ -10,3 +10,5 @@ logged-out-tests:
     paths:
       - test-results/
     expire_in: 1 week
+    reports:
+      junit: test-results/junit.xml
