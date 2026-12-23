@@ -6,7 +6,7 @@ postcode-tests:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 payment-tests:
-  image: mcr.microsoft.com/playwright/python:v___-noble
+  image: mcr.microsoft.com/playwright/python:v1.66.1-noble
   script:
     - pip install -r requirements.txt
     - pytest tests/test_payment.py -v
