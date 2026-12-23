@@ -20,7 +20,7 @@
 # that user. Never print, log or commit it.
 #
 # HOW IT'S LINKED
-#   Called by: tests/conftest.py (admin_key_card fixture, once per run)
+#   Called by: tests/logged_in/conftest.py (admin_key_card fixture, once per run)
 #   Reads:     .env (SF_ORG_ALIAS) via python-dotenv
 #   Calls:     the Salesforce CLI (`sf`), which must be installed and logged in
 # History: written 21 Dec as a 4-gap fill (all 4 right). Gap 1 was first
@@ -44,7 +44,7 @@ load_dotenv()
 
 
 # Ask the CLI for a one-time login link and return it as text.
-# Called by: tests/conftest.py, fixture admin_key_card (once per run).
+# Called by: tests/logged_in/conftest.py, fixture admin_key_card (once per run).
 def get_login_url() -> str:
     # Which org? os.environ["..."] stops with KeyError: 'SF_ORG_ALIAS' if the
     # setting is missing, which names the problem. os.getenv("...") would

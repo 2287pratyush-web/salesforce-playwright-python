@@ -1,5 +1,5 @@
 # =============================================================================
-# tests/test_contract.py: opens a customer's contract in a new browser tab and
+# tests/logged_out/test_contract.py: opens a customer's contract in a new browser tab and
 # uploads the signed copy.
 #
 # PROBLEM IT SOLVES: (1) a link that opens a new tab leaves `page` on the old
@@ -15,8 +15,10 @@
 #   5. every later step uses contract_tab (`page` is still the order page)
 #
 # HOW IT'S LINKED
-#   Run by:  pytest (`pytest tests/test_contract.py -v`)
-#   Uses:    the `page` fixture (pytest-playwright, set up by tests/conftest.py)
+#   Run by:  the logged-out-tests job in .gitlab-ci.yml, and pytest
+#            (`pytest tests/logged_out/test_contract.py -v`)
+#   Uses:    the `page` fixture (pytest-playwright's own: a plain browser tab, no
+#            Salesforce login; the login lives in tests/logged_in/conftest.py)
 #   Opens:   demo/order.html, then demo/contract.html in a new tab
 #            (stand-in pages: not Salesforce)
 #   Reads:   data/signed-contract.pdf (made-up file; the path starts at the repo

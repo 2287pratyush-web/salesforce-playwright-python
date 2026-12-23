@@ -1,5 +1,5 @@
 # =============================================================================
-# tests/test_account.py: the Account tests, through the AccountPage page
+# tests/logged_in/test_account.py: the Account tests, through the AccountPage page
 # object. (TypeScript equivalents in salesforce-playwright-framework:
 # tests/logged-in/account.spec.ts for the first two tests,
 # tests/logged-in/api-data.spec.ts for the third.)
@@ -24,11 +24,11 @@
 #   3. pass or fail, the fixture then deletes the Account
 #
 # HOW IT'S LINKED
-#   Run by:  pytest (`pytest` or `pytest tests/test_account.py`);
+#   Run by:  pytest (`pytest` or `pytest tests/logged_in/test_account.py`);
 #            `pytest -m smoke` runs only test_creates_an_account from this file
 #   Uses:    fixtures `page` (pytest-playwright) and `account_page`
-#            (tests/conftest.py) → pages/account_page.py (goto, create_account);
-#            fixtures `api_account` and `account_name` (tests/conftest.py)
+#            (tests/logged_in/conftest.py) → pages/account_page.py (goto, create_account);
+#            fixtures `api_account` and `account_name` (tests/logged_in/conftest.py)
 #            → utils/salesforce_api.py and utils/names.py
 #   Writes:  real Accounts in the test org while running; the fixtures delete
 #            them, so nothing is left behind
