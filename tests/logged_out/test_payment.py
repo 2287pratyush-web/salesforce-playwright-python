@@ -51,7 +51,7 @@ def test_customer_pays_by_card(page: Page):
     card_form.get_by_role("button", name="Pay").click()
 
     # 3. Check our own page (page, not card_form) confirms the order
-    expect(page.get_by_text("Order complete")).to_be_visible()
+    expect(page.get_by_text("Order confirmed")).to_be_visible()
 
 
 # The card is declined: the customer must not get a confirmed order.
