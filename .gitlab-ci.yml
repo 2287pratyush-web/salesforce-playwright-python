@@ -71,9 +71,11 @@ logged-in-tests:
     - curl -fsSL https://developer.salesforce.com/media/salesforce-cli/sf/channels/stable/sf-linux-arm64.tar.gz | tar xz -C /opt/sf --strip-components 1
     - export PATH=/opt/sf/bin:$PATH
     - echo "$SF_AUTH_URL" | sf org login sfdx-url --alias AFDevOrg1 --sfdx-url-stdin
-    - pytest tests/logged_in -v --junitxml=test-results/junit.xml
+    - pytest tests/logged_in -m "$TEST_LEVEL" -v --junitxml=test-results/junit.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      variables:
+        TEST_LEVEL: smoke
     - if: $CI_PIPELINE_SOURCE == "schedule"
   artifacts:
     when: always
