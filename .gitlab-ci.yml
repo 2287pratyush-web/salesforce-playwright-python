@@ -60,3 +60,25 @@ logged-out-tests:
     # For GitLab: the results file behind the merge request's test summary.
     reports:
       junit: test-results/junit.xml
+
+logged-in-tests:
+  image: mcr.microsoft.com/playwright/python:v1.66.1-noble
+  variables:
+    SF_ORG_ALIAS: AFDevOrg1
+  script:
+    - pip install -r requirements.txt
+    - mkdir -p /opt/sf
+    - curl -fsSL https://developer.salesforce.com/media/salesforce-cli/sf/channels/stable/sf-linux-arm64.tar.gz | tar xz -C /opt/sf --strip-components 1
+    - export PATH=/opt/sf/bin:$PATH
+    - echo "$SF_AUTH_URL" | sf org login sfdx-url --alias AFDevOrg1 --sfdx-url-stdin
+    - pytest tests/logged_in -v --junitxml=test-results/junit.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  artifacts:
+    when: always
+    paths:
+      - test-results/
+    expire_in: 1 week
+    reports:
+      junit: test-results/junit.xml
