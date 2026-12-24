@@ -22,7 +22,7 @@ Playwright + pytest tests for Salesforce Lightning: a Python port of the design 
 | New tab and file upload | `tests/logged_out/test_contract.py`, `demo/order.html`, `demo/contract.html`, `data/signed-contract.pdf` | `expect_popup` catches the tab a link opens; `set_input_files` uploads a file without the computer's file window. Stand-in pages, made-up file |
 | Smoke set | `@pytest.mark.smoke` on 2 tests | `pytest -m smoke` runs the Home check and Account creation only |
 | Tests split by login | `tests/logged_in/`, `tests/logged_out/` | Only the tests in `logged_in/` log in to Salesforce, because `conftest.py` sits in that folder. The rest need no org |
-| GitLab CI | `.gitlab-ci.yml` | Runs the logged-out tests in Playwright's Docker image on every merge request and on a nightly schedule. Keeps screenshots and traces, pass or fail, and shows a test summary on the merge request |
+| GitLab CI | `.gitlab-ci.yml` | Runs in Playwright's Docker image on every merge request and on a nightly schedule. The logged-out tests run every time; the Salesforce tests run as a smoke set on merge requests and in full at night. The job logs in to the org with a key stored as a masked CI/CD variable. Keeps screenshots and traces, pass or fail, and shows a test summary on the merge request |
 | Unique names | `utils/names.py` | `unique_name("Account")` → `Account 3f9a2c1e`, so parallel runs never clash |
 
 Every file starts with a header: the problem it solves, its steps in run order and **HOW IT'S LINKED** (what calls it, what it calls).
@@ -57,4 +57,4 @@ Secrets stay out of Git: `.env` and the saved login (`playwright/.auth/`) are gi
 - [x] Follow a link into a new tab with `expect_popup` and upload a file there
 - [ ] `regression` marker in use
 - [x] GitLab CI: logged-out tests on merge requests and nightly, evidence kept, results on the merge request
-- [ ] Salesforce tests in CI (the CLI login stored as a masked variable)
+- [x] Salesforce tests in CI: login key in a masked variable, smoke on merge requests, full set at night
